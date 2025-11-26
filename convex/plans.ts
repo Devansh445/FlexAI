@@ -6,20 +6,23 @@ export const createPlan = mutation({
     userId: v.string(),
     name: v.string(),
     workoutPlan: v.object({
-      schedule: v.array(v.string()),
-      exercises: v.array(
+  schedule: v.array(v.string()),
+  exercises: v.array(
+    v.object({
+      day: v.string(),
+      routines: v.array(
         v.object({
-          day: v.string(),
-          routines: v.array(
-            v.object({
-              name: v.string(),
-              sets: v.number(),
-              reps: v.number(),
-            })
-          ),
+          name: v.string(),
+          sets: v.optional(v.number()),
+          reps: v.optional(v.number()),
+          duration: v.optional(v.string()),
+          description: v.optional(v.string()),
+          exercises: v.optional(v.array(v.string()))
         })
       ),
-    }),
+    })
+  ),
+}),
     dietPlan: v.object({
       dailyCalories: v.number(),
       meals: v.array(
@@ -58,5 +61,15 @@ export const getUserPlans = query({
       .collect();
 
     return plans;
+  },
+});
+
+export const getByClerkId = query({
+  args: { clerkId: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", q => q.eq("clerkId", args.clerkId))
+      .unique();
   },
 });

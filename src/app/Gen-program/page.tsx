@@ -1,14 +1,19 @@
 "use client";
-import { useMutation } from "convex/react";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { api } from "../../../convex/_generated/api";
-import { vapi } from "@/lib/vapi";
+import Vapi from "@vapi-ai/web"
 import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "convex/react";
+import { api } from "../../../convex/_generated/api";
 
-const GenProgram = () => {
+
+const vapi = new Vapi(process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY!);
+
+
+const GenerateProgramPage = () => {
   const [callActive, setCallActive] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -16,19 +21,17 @@ const GenProgram = () => {
   const [callEnded, setCallEnded] = useState(false);
   const [convexUserId, setConvexUserId] = useState<string | null>(null);
 
-  // Use effect to get convexUserId from localStorage on the client-side only
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      // This code runs only on the client side
-      const userId = localStorage.getItem("convexUserId");
-      setConvexUserId(userId);
-    }
-  }, []);
 
   const { user } = useUser();
   const router = useRouter();
 
   const messageContainerRef = useRef<HTMLDivElement>(null);
+
+
+    const convexUser = useQuery(
+    api.plans.getByClerkId,
+    user?.id ? { clerkId: user.id } : "skip"
+  );
 
   // SOLUTION to get rid of "Meeting has ended" error
   useEffect(() => {
@@ -103,11 +106,6 @@ const GenProgram = () => {
         const newMessage = { content: message.transcript, role: message.role };
         setMessages((prev) => [...prev, newMessage]);
       }
-
-       if (message.type === "audio" && message.audioData) {
-    const audio = new Audio(`data:audio/mpeg;base64,${message.audioData}`);
-    audio.play().catch((err) => console.log("Audio play error:", err));
-  }
     };
 
     const handleError = (error: any) => {
@@ -115,9 +113,6 @@ const GenProgram = () => {
       setConnecting(false);
       setCallActive(false);
     };
-
-    vapi.on("speech-start", () => setIsSpeaking(true));
-    vapi.on("speech-end", () => setIsSpeaking(false));
 
     vapi
       .on("call-start", handleCallStart)
@@ -139,44 +134,46 @@ const GenProgram = () => {
     };
   }, []);
 
+  const toggleCall = async () => {
+    if (callActive) vapi.stop();
+    else {
+      try {
+        setConnecting(true);
+        setMessages([]);
+        setCallEnded(false);
 
-
-const toggleCall = async () => {
-  if (callActive) {
-    vapi.stop();
-    return;
-  }
-
-  try {
-    setConnecting(true);
-    setMessages([]);
-    setCallEnded(false);
-
-    const fullName =
+        const full_name =
       user?.firstName && user?.lastName
         ? `${user.firstName} ${user.lastName}`.trim()
-        : user?.firstName || "There";
+        : user?.firstName || "User";
 
-    await vapi.start(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!, {
-      
-      model: { provider: "openai", model: "gpt-4.1-mini" },
-      voice: { provider: "11labs", voiceId: "kIfcKu9kr8RZrbz7H3ox" }, 
-      variableValues: {
-        full_name: fullName,
-        user_id: convexUserId,
+    console.log("🎙️ Starting Vapi call for", full_name, convexUser?._id);
+    console.log("FULL NAME SENT:", full_name);
+    console.log("USER ID SENT:", convexUser?._id);
+
+    if (!convexUser?._id) {
+  alert("User ID not loaded yet. Please try again in a moment.");
+  setConnecting(false);
+  return;
+}
+
+    await vapi.start(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID, {
+  model: { provider: "openai", model: "gpt-4.1-mini" },
+  voice: { provider: "11labs", 
+          voiceId: "kIfcKu9kr8RZrbz7H3ox",
+          speed: 1.1 
+        },
+  variableValues: {
+    full_name: full_name,
+    user_id: convexUser?._id || "",
   },
-});
-  } catch (error) {
-    console.error("Vapi start error:", error);
-  } finally {
-    setConnecting(false);
-  }
-};
-
-// const convexUserId = localStorage.getItem("convexUserId");
-
-const createPlan = useMutation(api.plan.createPlan);
-
+    });
+      } catch (error) {
+        console.log("Failed to start call", error);
+        setConnecting(false);
+      }
+    }
+  };
 
   return (
     <div className="flex flex-col min-h-screen text-foreground overflow-hidden  pb-6 pt-24">
@@ -200,7 +197,7 @@ const createPlan = useMutation(api.plan.createPlan);
               {/* AI VOICE ANIMATION */}
               <div
                 className={`absolute inset-0 ${
-                  true ? "opacity-30" : "opacity-0"
+                  isSpeaking ? "opacity-30" : "opacity-0"
                 } transition-opacity duration-300`}
               >
                 {/* Voice wave animation when speaking */}
@@ -354,4 +351,4 @@ const createPlan = useMutation(api.plan.createPlan);
     </div>
   );
 };
-export default GenProgram;
+export default GenerateProgramPage;

@@ -17,18 +17,34 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-const ProfilePage = () => {
-  const { user } = useUser();
-  const userId = user?.id as string;
 
-  const allPlans = useQuery(api.plans.getUserPlans, { userId });
+const ProfilePage = () => {
+  const { user, isLoaded } = useUser();
+
+  const convexUser = useQuery(
+    api.plans.getByClerkId,
+    isLoaded && user?.id ? { clerkId: user.id } : "skip"
+  );
+
+  const allPlans = useQuery(
+    api.plans.getUserPlans,
+    convexUser ? { userId: convexUser._id } : "skip"
+  );
+
   const [selectedPlanId, setSelectedPlanId] = useState<null | string>(null);
+
+  //  Loading check AFTER all hooks
+  if (!isLoaded || convexUser === undefined || allPlans === undefined) {
+    return <div>Loading…</div>;
+  }
+
 
   const activePlan = allPlans?.find((plan) => plan.isActive);
 
   const currentPlan = selectedPlanId
     ? allPlans?.find((plan) => plan._id === selectedPlanId)
     : activePlan;
+
 
   return (
     <section className="relative z-10 pt-12 pb-32 flex-grow container mx-auto px-4">
