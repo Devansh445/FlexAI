@@ -37,8 +37,9 @@ export default defineSchema({
         v.object({
           name: v.string(),
           foods: v.array(v.string()),
-        })
+        }),
       ),
+      proteinTarget: v.number(),
     }),
     isActive: v.boolean(),
   })

@@ -31,6 +31,7 @@ export const createPlan = mutation({
           foods: v.array(v.string()),
         })
       ),
+      proteinTarget: v.number(),
     }),
     isActive: v.boolean(),
   },

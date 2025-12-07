@@ -47,7 +47,7 @@ const ProfilePage = () => {
 
 
   return (
-    <section className="relative z-10 pt-12 pb-32 flex-grow container mx-auto px-4">
+    <section className="relative z-10 pt-12 pb-32 grow container mx-auto px-4">
       <ProfileHeader user={user} />
 
       {allPlans && allPlans?.length > 0 ? (
@@ -169,6 +169,27 @@ const ProfilePage = () => {
                                       {routine.description}
                                     </p>
                                   )}
+
+                                  {/* SHOW EXERCISES ARRAY */}
+                                  {routine.exercises && routine.exercises.length > 0 && (
+                                  <div className="mt-3">
+                                    <h5 className="font-semibold text-primary text-sm mb-1">Exercises:</h5>
+                                   <ul className="space-y-1">
+                                    {routine.exercises.map((ex, i) => (
+                                     <li
+                                       key={i}
+                                      className="text-sm text-muted-foreground flex gap-2 items-center">
+                                      <span className="text-primary text-xs font-mono">
+                                    
+                                        {String(i + 1).padStart(2, "0")}
+                                      </span>
+                                      {ex}
+                                      </li>
+                                       ))}
+                                    </ul>
+                                  </div>
+                                  )}
+
                                 </div>
                               ))}
                             </div>
@@ -182,12 +203,14 @@ const ProfilePage = () => {
                 <TabsContent value="diet">
                   <div className="space-y-4">
                     <div className="flex justify-between items-center mb-4">
-                      <span className="font-mono text-sm text-muted-foreground">
-                        DAILY CALORIE TARGET
-                      </span>
-                      <div className="font-mono text-xl text-primary">
+                      <span className="font-mono text-sm text-muted-foreground flex items-center gap-2">
+                        DAILY CALORIE TARGET:<div className="font-mono text-xl text-primary">
                         {currentPlan.dietPlan.dailyCalories} KCAL
                       </div>
+                      </span>
+                      <span className="font-mono text-md text-muted-foreground flex items-center gap-2">
+                        Protein Target: {currentPlan.dietPlan.proteinTarget} g
+                      </span>
                     </div>
 
                     <div className="h-px w-full bg-border my-4"></div>
