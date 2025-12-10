@@ -107,8 +107,8 @@ async function generateAIPlan(prompt: string) {
         {
           role: "system",
           content: `
-         The user will provide a "fitness_level" which can be "beginner", "intermediate", or "advanced".
-Create a weekly workout and diet plan based on fitness_level. Keep output inside this exact JSON:
+         The user will provide a "fitness_level" which can be "beginner", "intermediate", or "advanced" and a "goal".
+Create a weekly workout and diet plan based on their goal and fitness_level. Keep output inside this exact JSON:
 
 {
  "workoutPlan":{
@@ -141,8 +141,8 @@ Create a weekly workout and diet plan based on fitness_level. Keep output inside
  }
 }
 
-Fill all fields. For workouts, generate 5–6 exercises per day, scaled to user fitness_level (volume/intensity). Keep names and descriptions short. Provide a simple diet with calories, meals, and protein target.
-for intermideate/advanced users: Do not include Upper/lower split. If using push/pull/legs, try using PPL + specialization cycles(e.g., extra arm day).
+Fill all fields. For workouts, generate 5-6 exercises per day, scaled to user fitness_level (volume/intensity). Keep names and descriptions short. Provide a simple diet with calories, meals, and protein target.
+for intermideate/advanced users: Do not include Upper/lower split, and IF you decide to use push/pull/legs split, try using PPL + specialization cycles(e.g., extra arm day).
 `
         },
         { role: "user", content: prompt }

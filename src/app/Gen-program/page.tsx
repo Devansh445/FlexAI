@@ -142,6 +142,11 @@ const GenerateProgramPage = () => {
         setMessages([]);
         setCallEnded(false);
 
+        if (callActive) {
+      vapi.stop();
+      await new Promise((res) => setTimeout(res, 300));
+    }
+
         const full_name =
       user?.firstName && user?.lastName
         ? `${user.firstName} ${user.lastName}`.trim()
@@ -226,7 +231,7 @@ const GenerateProgramPage = () => {
                 />
 
                 <div className="relative w-full h-full rounded-full bg-card flex items-center justify-center border border-border overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-b from-primary/10 to-secondary/10"></div>
+                  <div className="absolute inset-0 bg-linear-to-b from-primary/10 to-secondary/10"></div>
                   <img
                     src="/ai-avatar.png"
                     alt="AI Assistant"
