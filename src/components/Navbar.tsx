@@ -44,7 +44,7 @@ const Navbar = () => {
               </Link>
 
               <Link
-                href="/profile"
+                href="/Profile"
                 className="flex items-center gap-1.5 text-sm hover:text-primary transition-colors"
               >
                 <UserIcon size={16} />

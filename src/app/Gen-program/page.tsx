@@ -68,7 +68,7 @@ const GenerateProgramPage = () => {
   useEffect(() => {
     if (callEnded) {
       const redirectTimer = setTimeout(() => {
-        router.push("/profile");
+        router.push("/Profile");
       }, 1500);
 
       return () => clearTimeout(redirectTimer);
